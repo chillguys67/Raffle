@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Raffle Entry Log</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffffff;
+      color: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 500px;
+      margin-top: 60px;
+      transition: opacity 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      font-size: 1em;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      color: #000;
+    }
+
+    input::placeholder {
+      color: #888;
+    }
+
+    select {
+      color: #888;
+    }
+
+    select option {
+      color: black;
+    }
+
+    button {
+      background-color: red;
+      color: white;
+      border: none;
+      padding: 15px;
+      width: 100%;
+      font-size: 1.2em;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #cc0000;
+    }
+
+    #viewLogButton {
+      width: 50px;
+      height: 50px;
+      font-size: 0.8em;
+      margin: 15px auto 0;
+      background-color: #555;
+      border-radius: 10px;
+    }
+
+    .log-view, .log-page {
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 80px;
+      width: 90%;
+      max-width: 600px;
+      background-color: #f2f2f2;
+      padding: 20px 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      font-size: 1.2em;
+      color: black;
+      position: relative;
+      min-height: 60px;
+    }
+
+    .log-text {
+      flex: 1;
+      text-align: center;
+    }
+
+    .countdown {
+      font-weight: 900;
+      color: #333;
+      font-size: 3.5em;
+      margin-left: 60px;
+      width: 140px;
+      text-align: center;
+      user-select: none;
+      font-family: 'Segoe UI Black', 'Arial Black', Arial, sans-serif;
+    }
+
+    .log-area {
+      display: none;
+      margin-top: 30px;
+      width: 90%;
+      max-width: 600px;
+      margin-bottom: 60px;
+      text-align: center;
+    }
+
+    .log-entry {
+      background-color: #e6e6e6;
+      padding: 12px 18px;
+      border-radius: 8px;
+      margin: 8px auto;
+      font-size: 1.1em;
+      color: black;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    #returnButton {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      padding: 12px 20px;
+      font-size: 1em;
+      border-radius: 8px;
+    }
+
+    .infinity-header {
+      font-size: 1.5em;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .hyphen-line {
+      font-size: 1.2em;
+      color: #777;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INPUT FORM -->
+  <div class="container" id="formContainer">
+    <input type="text" id="name" placeholder="Name" autocomplete="off" />
+    <input type="text" id="grade" placeholder="Grade" autocomplete="off" />
+    <input type="number" id="howMany" placeholder="How Many Tickets" min="1" />
+    
+    <select id="prize">
+      <option value="" disabled selected hidden>What Do They Want</option>
+      <option value="3 Things From Our Stall">3 Things From Our Stall</option>
+      <option value="Roblox Gift Card">Roblox Gift Card</option>
+    </select>
+
+    <button id="logButton">Log</button>
+    <button id="viewLogButton">View<br>Log</button>
+  </div>
+
+  <!-- LOG VIEW (TEMPORARY) -->
+  <div class="log-view" id="logView">
+    <div class="log-text" id="logText"></div>
+    <div class="countdown" id="countdownTimer">3 SEC</div>
+  </div>
+
+  <!-- LOG PAGE -->
+  <div class="log-area" id="logPage">
+    <div class="infinity-header">∞ seconds</div>
+    <div class="hyphen-line">------------------------------</div>
+    <div id="logContainer"></div>
+    <button id="returnButton">Return</button>
+  </div>
+
+<script>
+  const formContainer = document.getElementById('formContainer');
+  const logView = document.getElementById('logView');
+  const logText = document.getElementById('logText');
+  const countdownTimer = document.getElementById('countdownTimer');
+  const logPage = document.getElementById('logPage');
+  const logContainer = document.getElementById('logContainer');
+  const logButton = document.getElementById('logButton');
+  const viewLogButton = document.getElementById('viewLogButton');
+  const returnButton = document.getElementById('returnButton');
+
+  let logEntries = [];
+
+  logButton.addEventListener('click', () => {
+    const name = document.getElementById('name').value.trim();
+    const grade = document.getElementById('grade').value.trim();
+    const howMany = document.getElementById('howMany').value.trim();
+    const prize = document.getElementById('prize').value;
+
+    if (!name || !grade || !howMany || !prize) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    const entryText = `${name} | ${grade} | ${howMany} Tickets | ${prize}`;
+    logEntries.unshift(entryText);
+
+    // Show countdown screen
+    logText.textContent = entryText;
+    countdownTimer.textContent = "3 SEC";
+    formContainer.style.display = 'none';
+    logView.style.display = 'flex';
+
+    // Clear form inputs
+    document.getElementById('name').value = '';
+    document.getElementById('grade').value = '';
+    document.getElementById('howMany').value = '';
+    document.getElementById('prize').selectedIndex = 0;
+
+    // Countdown logic
+    let count = 3;
+    const countdownInterval = setInterval(() => {
+      count--;
+      if (count > 0) {
+        countdownTimer.textContent = count + ' SEC';
+      } else {
+        clearInterval(countdownInterval);
+        logView.style.display = 'none';
+        formContainer.style.display = 'flex';
+      }
+    }, 1000);
+  });
+
+  // Show full log
+  viewLogButton.addEventListener('click', () => {
+    formContainer.style.display = 'none';
+    logPage.style.display = 'block';
+    updateLogDisplay();
+  });
+
+  // Return to form
+  returnButton.addEventListener('click', () => {
+    logPage.style.display = 'none';
+    formContainer.style.display = 'flex';
+  });
+
+  function updateLogDisplay() {
+    logContainer.innerHTML = '';
+    logEntries.forEach(entry => {
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.textContent = entry;
+      logContainer.appendChild(div);
+    });
+  }
+</script>
+
+</body>
+</html>
